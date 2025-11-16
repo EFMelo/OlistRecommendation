@@ -108,6 +108,49 @@ Body parameters:
 
 ---
 
+## 🧩 Modeling Overview
+
+The recommendation model is based on a simple but effective probabilistic baseline. Instead of relying on co-purchase signals (which are extremely sparse in this dataset), the model aggregates 3 independent behavioral signals:
+
+1. **Global Purchase Frequency**: How popular each product is across all customers.
+2. **City-Level Purchase Frequency**: How commonly each product is purchased within the customer’s city, used as a regional preference proxy.
+3. **Category-Level Purchase Frequency**: How frequently products are purchased within their category, used to capture affinity to similar product types.
+
+These signals are scaled using `MinMaxScaler` into non-overlapping ranges and combined using **Fibonacci-based weights** (5 for category match, 3 for city match, 1 for global popularity).
+Fibonacci numbers ensure natural proportional separation while still keeping the score interpretable.
+
+The final recommendation score is:
+
+```makefile
+score = category_weight × category_purchase_perc + city_weight × city_purchase_perc + global_purchase_perc
+```
+
+This baseline is interpretable, fast to compute, and works well despite the limited per-customer purchase history.
+
+---
+
+## ⚖️ Assumptions & Tradeoffs
+
+To keep the solution simple, reproducible, and aligned with the challenge’s expectations, the following assumptions were made:
+
+- **Sparse co-purchase data**: Most orders contain exactly one product, making co-purchase or collaborative filtering impractical. The model therefore relies on population-level frequencies instead of per-customer personalization.
+- **Customer-level history is extremely small**: With only 1 product per order, deep personalization is not feasible. City and category act as reasonable proxies for preference clustering.
+- **Popularity-based baselines are strong benchmarks for marketplaces**: Especially when historical behavior is limited. The model starts simple and avoids unnecessary complexity.
+- **Weighted heuristic instead of ML model**: A simple interpretable scoring function was chosen, instead of training a model, because:
+  - It is transparent
+  - Easy to justify
+  - Requires no hyperparameters
+  - Works within the limited dataset constraints
+- **Focus on clarity and modularity over model complexity**: Consistent with the challenge scope (2–3 hours), priority was given to:
+  - clean pipeline (run_recommendation_pipeline)
+  - testability
+  - CLI usability
+  - Docker reproducibility
+
+These tradeoffs balance simplicity, interpretability, and usefulness, producing a defensible baseline recommender suitable for this dataset and challenge.
+
+---
+
 ## 📌 Summary
 
 This project delivers:
